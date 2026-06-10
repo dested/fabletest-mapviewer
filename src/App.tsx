@@ -125,7 +125,8 @@ export default function App() {
     let raf = 0;
     let last = performance.now();
     const loop = (now: number) => {
-      const dt = Math.min(0.1, (now - last) / 1000);
+      // rAF timestamps can precede the performance.now() captured above — never let dt go negative
+      const dt = Math.max(0, Math.min(0.1, (now - last) / 1000));
       last = now;
       const canvas = viewRef.current;
       const wrap = wrapRef.current;
@@ -144,11 +145,12 @@ export default function App() {
         ctx.scale(dpr, dpr);
         let hero = null;
         if (genParams.hero && world.route.length > 1) {
-          heroT.current = (heroT.current + dt * 2.6) % world.route.length;
+          const len = world.route.length;
+          heroT.current = (((heroT.current + dt * 2.6) % len) + len) % len;
           const i = Math.floor(heroT.current);
           const f = heroT.current - i;
-          const a = world.route[i];
-          const b = world.route[Math.min(i + 1, world.route.length - 1)];
+          const a = world.route[i] ?? world.route[0];
+          const b = world.route[Math.min(i + 1, len - 1)] ?? a;
           hero = {
             tile: world.heroTile,
             px: a.x + (b.x - a.x) * f,

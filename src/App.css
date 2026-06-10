@@ -83,6 +83,8 @@
 
 /* ---------- sections & controls ---------- */
 
+.panel > * { flex-shrink: 0; }
+
 .section {
   background: #1b2430;
   border: 1px solid #0f141c;
